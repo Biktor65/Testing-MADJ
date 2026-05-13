@@ -1,0 +1,78 @@
+---
+// src/components/ui/Pagination.astro
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string; // e.g. "/noticias" or "/vlog?categoria=x"
+}
+
+const { currentPage, totalPages, baseUrl } = Astro.props;
+
+const buildUrl = (page: number) =>
+  page === 1 ? baseUrl : `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}pagina=${page}`;
+
+// Clamp visible page range
+const delta = 2;
+const range: (number | "...")[] = [];
+for (let i = 1; i <= totalPages; i++) {
+  if (
+    i === 1 ||
+    i === totalPages ||
+    (i >= currentPage - delta && i <= currentPage + delta)
+  ) {
+    range.push(i);
+  } else if (range[range.length - 1] !== "...") {
+    range.push("...");
+  }
+}
+---
+
+{totalPages > 1 && (
+  <nav aria-label="Paginación" class="flex justify-center items-center gap-1 mt-12">
+    <!-- Prev -->
+    {currentPage > 1 ? (
+      <a
+        href={buildUrl(currentPage - 1)}
+        class="px-3 py-2 text-sm text-muted hover:text-ink border border-border rounded-sm hover:border-ink/30 transition-colors"
+        aria-label="Página anterior"
+      >
+        ← Anterior
+      </a>
+    ) : (
+      <span class="px-3 py-2 text-sm text-border cursor-not-allowed">← Anterior</span>
+    )}
+
+    <!-- Pages -->
+    {range.map((item) =>
+      item === "..." ? (
+        <span class="px-2 py-2 text-sm text-muted select-none">…</span>
+      ) : (
+        <a
+          href={buildUrl(item as number)}
+          class:list={[
+            "min-w-[2.25rem] px-3 py-2 text-sm text-center rounded-sm border transition-colors",
+            (item as number) === currentPage
+              ? "bg-ink text-paper border-ink font-medium"
+              : "border-border text-muted hover:text-ink hover:border-ink/30",
+          ]}
+          aria-current={(item as number) === currentPage ? "page" : undefined}
+        >
+          {item}
+        </a>
+      )
+    )}
+
+    <!-- Next -->
+    {currentPage < totalPages ? (
+      <a
+        href={buildUrl(currentPage + 1)}
+        class="px-3 py-2 text-sm text-muted hover:text-ink border border-border rounded-sm hover:border-ink/30 transition-colors"
+        aria-label="Página siguiente"
+      >
+        Siguiente →
+      </a>
+    ) : (
+      <span class="px-3 py-2 text-sm text-border cursor-not-allowed">Siguiente →</span>
+    )}
+  </nav>
+)}

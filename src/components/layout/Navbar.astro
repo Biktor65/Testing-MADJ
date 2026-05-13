@@ -1,0 +1,120 @@
+---
+// src/components/layout/Navbar.astro
+const navLinks = [
+  { href: "/", label: "Inicio" },
+  { href: "/nosotros", label: "Nosotros" },
+  { href: "/noticias", label: "Noticias" },
+  { href: "/vlog", label: "Vlog" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contacto", label: "Contacto" },
+];
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath.startsWith(href);
+---
+
+<header
+  class="fixed top-0 left-0 right-0 z-50 h-[var(--nav-height)] bg-paper/95 backdrop-blur-sm border-b border-border"
+  id="navbar"
+>
+  <div class="container-site flex h-full items-center justify-between gap-6">
+    <!-- Logo -->
+    <a href="/" class="font-serif text-xl font-bold tracking-tight text-ink hover:text-accent transition-colors">
+      {import.meta.env.PUBLIC_SITE_NAME ?? "Mi Sitio"}
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+      {navLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          class:list={[
+            "relative px-3 py-1.5 text-sm font-medium transition-colors rounded-sm",
+            isActive(href)
+              ? "text-accent"
+              : "text-muted hover:text-ink",
+          ]}
+        >
+          {isActive(href) && (
+            <span class="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-accent" />
+          )}
+          {label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Search + Mobile toggle -->
+    <div class="flex items-center gap-3">
+      <a
+        href="/buscar"
+        class="hidden sm:flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors px-3 py-1.5 border border-border rounded-sm hover:border-ink/20"
+        aria-label="Buscar"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" stroke-width="2"/>
+          <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-width="2"/>
+        </svg>
+        <span class="hidden lg:inline text-xs">Buscar…</span>
+      </a>
+
+      <!-- Mobile menu button -->
+      <button
+        id="menu-toggle"
+        class="md:hidden p-2 text-muted hover:text-ink transition-colors"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+      >
+        <svg id="icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div
+    id="mobile-menu"
+    class="hidden md:hidden absolute top-full left-0 right-0 bg-paper border-b border-border shadow-lg"
+  >
+    <nav class="container-site py-4 flex flex-col gap-1">
+      {navLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          class:list={[
+            "px-3 py-2.5 rounded-sm text-sm font-medium transition-colors",
+            isActive(href)
+              ? "text-accent bg-accent-light"
+              : "text-ink hover:bg-paper-warm",
+          ]}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle")!;
+  const menu = document.getElementById("mobile-menu")!;
+  const iconOpen = document.getElementById("icon-open")!;
+  const iconClose = document.getElementById("icon-close")!;
+
+  toggle.addEventListener("click", () => {
+    const isOpen = !menu.classList.contains("hidden");
+    menu.classList.toggle("hidden", isOpen);
+    iconOpen.classList.toggle("hidden", !isOpen);
+    iconClose.classList.toggle("hidden", isOpen);
+    toggle.setAttribute("aria-expanded", String(!isOpen));
+  });
+
+  // Scroll shadow
+  const navbar = document.getElementById("navbar")!;
+  window.addEventListener("scroll", () => {
+    navbar.classList.toggle("shadow-sm", window.scrollY > 8);
+  }, { passive: true });
+</script>

@@ -1,0 +1,22 @@
+---
+// src/pages/404.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Página no encontrada" description="Esta página no existe.">
+  <section class="container-site flex flex-col items-center justify-center py-32 text-center">
+    <p class="font-mono text-7xl font-bold text-border mb-4">404</p>
+    <h1 class="font-serif text-2xl font-bold mb-3">Página no encontrada</h1>
+    <p class="text-muted text-sm mb-8 max-w-sm">
+      La página que buscas no existe o ha sido movida.
+    </p>
+    <div class="flex gap-3">
+      <a href="/" class="px-5 py-2.5 bg-ink text-paper text-sm font-medium rounded-sm hover:bg-ink/80 transition-colors">
+        Ir al inicio
+      </a>
+      <a href="/noticias" class="px-5 py-2.5 border border-border text-sm font-medium rounded-sm hover:border-ink/30 transition-colors">
+        Ver noticias
+      </a>
+    </div>
+  </section>
+</BaseLayout>

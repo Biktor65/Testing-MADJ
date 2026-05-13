@@ -1,0 +1,101 @@
+---
+// src/pages/faq.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Static FAQ data — replace with Strapi fetch if you add an FAQ collection
+const faqs = [
+  {
+    question: "¿Qué tipo de contenido publican?",
+    answer:
+      "Publicamos artículos de análisis, noticias, reportajes y contenido audiovisual (vlog) sobre temas de interés público.",
+  },
+  {
+    question: "¿Con qué frecuencia publican?",
+    answer:
+      "Publicamos de forma continua, con al menos tres nuevas piezas de contenido cada semana.",
+  },
+  {
+    question: "¿Cómo puedo contribuir o colaborar?",
+    answer:
+      "Puedes escribirnos a través de nuestra página de contacto. Estamos abiertos a colaboraciones, opiniones y propuestas editoriales.",
+  },
+  {
+    question: "¿Tienen algún costo sus contenidos?",
+    answer:
+      "Todo nuestro contenido es de acceso libre y gratuito. Nos financiamos mediante donaciones y proyectos de investigación.",
+  },
+  {
+    question: "¿Cómo verifican la información que publican?",
+    answer:
+      "Seguimos un proceso editorial riguroso que incluye verificación de fuentes, revisión interna y, cuando aplica, consulta con expertos externos.",
+  },
+];
+---
+
+<BaseLayout
+  title="Preguntas frecuentes"
+  description="Respuestas a las preguntas más comunes sobre nuestra organización y contenido."
+>
+  <section class="border-b border-border py-14 md:py-20">
+    <div class="container-site max-w-3xl">
+      <h1 class="font-serif text-display-xl font-bold fade-up">Preguntas frecuentes</h1>
+      <p class="text-muted mt-3 text-lg fade-up fade-up-delay-1">
+        Todo lo que necesitas saber sobre nosotros.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-site py-12 md:py-16 max-w-3xl">
+    <dl class="space-y-1">
+      {faqs.map((faq, i) => (
+        <div
+          class="border border-border rounded-sm overflow-hidden"
+          x-data="{ open: false }"
+        >
+          <dt>
+            <button
+              class="faq-btn w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-medium hover:bg-paper-warm transition-colors text-sm sm:text-base"
+              aria-expanded="false"
+              data-index={i}
+            >
+              <span>{faq.question}</span>
+              <span class="faq-icon shrink-0 text-muted transition-transform duration-300 rotate-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </span>
+            </button>
+          </dt>
+          <dd
+            class="faq-answer hidden px-5 pb-5"
+            id={`faq-${i}`}
+          >
+            <p class="text-muted text-sm leading-relaxed">{faq.answer}</p>
+          </dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="mt-12 p-6 bg-paper-warm rounded-sm border border-border text-center">
+      <p class="text-sm text-muted mb-3">¿No encontraste tu respuesta?</p>
+      <a href="/contacto" class="inline-block px-5 py-2.5 bg-ink text-paper text-sm font-medium rounded-sm hover:bg-ink/80 transition-colors">
+        Contáctanos
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll(".faq-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const index = btn.getAttribute("data-index");
+      const answer = document.getElementById(`faq-${index}`)!;
+      const icon = btn.querySelector(".faq-icon") as HTMLElement;
+      const isOpen = !answer.classList.contains("hidden");
+
+      answer.classList.toggle("hidden", isOpen);
+      icon.style.transform = isOpen ? "rotate(0deg)" : "rotate(180deg)";
+      btn.setAttribute("aria-expanded", String(!isOpen));
+    });
+  });
+</script>

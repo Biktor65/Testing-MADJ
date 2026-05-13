@@ -1,0 +1,64 @@
+---
+// src/pages/buscar.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/blog/PostCard.astro";
+import { searchPosts } from "../lib/strapi";
+import type { Post } from "../lib/strapi";
+
+const q = Astro.url.searchParams.get("q")?.trim() || "";
+let results: Post[] = [];
+
+if (q.length >= 2) {
+  results = await searchPosts(q);
+}
+---
+
+<BaseLayout
+  title={q ? `Búsqueda: "${q}"` : "Buscar"}
+  description="Busca entre todos los contenidos del sitio."
+>
+  <section class="border-b border-border py-10 md:py-14">
+    <div class="container-site max-w-2xl">
+      <h1 class="font-serif text-display-md font-bold mb-6 fade-up">Buscar</h1>
+
+      <form method="get" action="/buscar" class="fade-up fade-up-delay-1">
+        <div class="flex gap-2">
+          <input
+            type="search"
+            name="q"
+            value={q}
+            placeholder="Buscar artículos…"
+            autofocus
+            class="flex-1 px-4 py-3 border border-border rounded-sm bg-paper-white text-sm focus:outline-none focus:border-ink/40 transition-colors"
+          />
+          <button
+            type="submit"
+            class="px-5 py-3 bg-ink text-paper text-sm font-medium rounded-sm hover:bg-ink/80 transition-colors"
+          >
+            Buscar
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="container-site py-10">
+    {q && (
+      <p class="text-sm text-muted mb-6">
+        {results.length === 0
+          ? `Sin resultados para "${q}"`
+          : `${results.length} resultado${results.length !== 1 ? "s" : ""} para "${q}"`}
+      </p>
+    )}
+
+    {results.length > 0 && (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {results.map((post) => <PostCard post={post} />)}
+      </div>
+    )}
+
+    {!q && (
+      <p class="text-muted text-sm">Escribe al menos 2 caracteres para buscar.</p>
+    )}
+  </section>
+</BaseLayout>

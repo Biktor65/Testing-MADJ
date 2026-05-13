@@ -1,0 +1,96 @@
+---
+// src/components/blog/PostCard.astro
+import type { Post } from "../../lib/strapi";
+import { getStrapiImageUrl, formatDate } from "../../lib/strapi";
+
+interface Props {
+  post: Post;
+  basePath?: string;
+  featured?: boolean;
+}
+
+const { post, basePath = "/noticias", featured = false } = Astro.props;
+
+// Guard: skip rendering if post or attributes is malformed
+if (!post?.attributes) return;
+
+const { title, slug, excerpt, date, coverImage, category, author } = post.attributes;
+
+const imgUrl = getStrapiImageUrl(coverImage, featured ? "large" : "medium");
+const catName = category?.data?.attributes?.name;
+const catSlug = category?.data?.attributes?.slug;
+const authorName = author?.data?.attributes?.name;
+const postUrl = `${basePath}/${slug}`;
+---
+
+<article
+  class:list={[
+    "group flex flex-col bg-paper-white border border-border rounded-sm overflow-hidden",
+    "hover:shadow-md hover:-translate-y-0.5 transition-all duration-200",
+    featured && "sm:flex-row",
+  ]}
+>
+  <!-- Cover image -->
+  <a
+    href={postUrl}
+    class:list={[
+      "block overflow-hidden bg-paper-warm shrink-0",
+      featured ? "sm:w-1/2 aspect-video sm:aspect-auto" : "aspect-[16/9]",
+    ]}
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <img
+      src={imgUrl}
+      alt={coverImage?.data?.attributes?.alternativeText ?? title}
+      class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+      loading="lazy"
+      decoding="async"
+      width={featured ? 800 : 600}
+      height={featured ? 450 : 338}
+    />
+  </a>
+
+  <!-- Content -->
+  <div class:list={["flex flex-col p-5 flex-1", featured && "p-6 sm:p-8"]}>
+    <!-- Meta top -->
+    <div class="flex items-center gap-2 mb-3">
+      {catName && catSlug && (
+        <a
+          href={`${basePath}?categoria=${catSlug}`}
+          class="badge-accent hover:bg-accent hover:text-paper transition-colors"
+        >
+          {catName}
+        </a>
+      )}
+      {date && (
+        <time datetime={date} class="text-xs text-muted ml-auto">
+          {formatDate(date)}
+        </time>
+      )}
+    </div>
+
+    <!-- Title -->
+    <h2 class:list={["font-serif font-bold text-ink leading-tight mb-2", featured ? "text-2xl sm:text-3xl" : "text-lg"]}>
+      <a href={postUrl} class="hover:text-accent transition-colors line-clamp-3">
+        {title}
+      </a>
+    </h2>
+
+    <!-- Excerpt -->
+    {excerpt && (
+      <p class:list={["text-muted text-sm leading-relaxed mb-4", featured ? "line-clamp-4" : "line-clamp-2"]}>
+        {excerpt}
+      </p>
+    )}
+
+    <!-- Author -->
+    {authorName && (
+      <div class="flex items-center gap-2 mt-auto pt-3 border-t border-border">
+        <span class="text-xs text-muted">
+          Por <strong class="text-ink font-medium">{authorName}</strong>
+        </span>
+      </div>
+    )}
+  </div>
+</article>

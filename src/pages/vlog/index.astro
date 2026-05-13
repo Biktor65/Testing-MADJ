@@ -1,0 +1,44 @@
+---
+// src/pages/vlog/index.astro
+// Reuses the same Post model but filtered by a "vlog" category
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import Pagination from "../../components/ui/Pagination.astro";
+import { getPosts } from "../../lib/strapi";
+
+const PAGE_SIZE = Number(import.meta.env.PUBLIC_POSTS_PER_PAGE) || 9;
+const url = Astro.url;
+const currentPage = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
+
+const { data: posts, meta } = await getPosts({
+  page: currentPage,
+  pageSize: PAGE_SIZE,
+  categorySlug: "vlog",
+});
+
+const { pageCount, total } = meta.pagination;
+---
+
+<BaseLayout title="Vlog" description="Contenido audiovisual y crónicas en video.">
+  <section class="border-b border-border py-10 md:py-14">
+    <div class="container-site">
+      <h1 class="font-serif text-display-lg font-bold fade-up">Vlog</h1>
+      <p class="text-muted mt-2 fade-up fade-up-delay-1">
+        {total} {total === 1 ? "publicación" : "publicaciones"}
+      </p>
+    </div>
+  </section>
+
+  <section class="container-site py-8">
+    {posts.length === 0 ? (
+      <p class="text-muted text-center py-24">No hay contenido de vlog disponible todavía.</p>
+    ) : (
+      <>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {posts.map((post) => <PostCard post={post} basePath="/vlog" />)}
+        </div>
+        <Pagination currentPage={currentPage} totalPages={pageCount} baseUrl="/vlog" />
+      </>
+    )}
+  </section>
+</BaseLayout>

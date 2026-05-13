@@ -1,0 +1,82 @@
+---
+// src/pages/vlog/[slug].astro
+// Identical rendering to /noticias/[slug] but with /vlog base path.
+// If you need vlog-specific layout (e.g. embed video), add it here.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import {
+  getPostBySlug,
+  getAllPostSlugs,
+  getRelatedPosts,
+  getStrapiImageUrl,
+  formatDate,
+} from "../../lib/strapi";
+
+export async function getStaticPaths() {
+  // All posts are shared — Astro will build both /noticias/[slug] and /vlog/[slug]
+  // for every slug. In production you may want to filter by category here.
+  const slugs = await getAllPostSlugs();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const post = await getPostBySlug(slug as string);
+
+if (!post) return Astro.redirect("/404");
+
+const { title, content, excerpt, date, coverImage, category, author } = post.attributes;
+const related = await getRelatedPosts(post);
+
+const coverUrl = getStrapiImageUrl(coverImage, "large");
+const authorAvatar = author?.data?.attributes?.avatar
+  ? getStrapiImageUrl(author.data.attributes.avatar, "small")
+  : null;
+---
+
+<BaseLayout title={title} description={excerpt} ogImage={coverUrl} ogType="article">
+  {coverImage?.data && (
+    <div class="w-full aspect-[21/7] overflow-hidden bg-paper-warm">
+      <img src={coverUrl} alt={title} class="w-full h-full object-cover" loading="eager" />
+    </div>
+  )}
+
+  <article class="container-site py-10 md:py-14">
+    <div class="mx-auto max-w-prose">
+      <div class="flex flex-wrap items-center gap-3 mb-6">
+        {category?.data && (
+          <a href="/vlog" class="badge-accent">{category.data.attributes.name}</a>
+        )}
+        <time datetime={date} class="text-sm text-muted">{formatDate(date)}</time>
+      </div>
+
+      <h1 class="font-serif text-display-lg font-bold leading-tight mb-6">{title}</h1>
+
+      {author?.data && (
+        <div class="flex items-center gap-3 mb-8 pb-8 border-b border-border">
+          {authorAvatar && (
+            <img src={authorAvatar} alt={author.data.attributes.name}
+              class="w-10 h-10 rounded-full object-cover bg-paper-warm" loading="lazy" />
+          )}
+          <p class="font-medium text-sm text-ink">{author.data.attributes.name}</p>
+        </div>
+      )}
+
+      <div class="prose prose-editorial prose-sm sm:prose-base max-w-none" set:html={content} />
+
+      <div class="mt-12 pt-8 border-t border-border">
+        <a href="/vlog" class="text-sm text-accent hover:underline">← Volver al Vlog</a>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="border-t border-border bg-paper-warm py-12">
+      <div class="container-site">
+        <h2 class="font-serif text-xl font-bold mb-6">También te puede interesar</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {related.map((p) => <PostCard post={p} basePath="/vlog" />)}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

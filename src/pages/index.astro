@@ -1,0 +1,83 @@
+---
+// src/pages/index.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/blog/PostCard.astro";
+import { getPosts } from "../lib/strapi";
+
+const [latestRes, vlogRes] = await Promise.all([
+  getPosts({ pageSize: 7, sort: "date:desc" }),
+  getPosts({ pageSize: 3, sort: "date:desc", categorySlug: "vlog" }),
+]);
+
+const posts = latestRes.data;
+const featuredPost = posts[0];
+const gridPosts = posts.slice(1, 7);
+const vlogPosts = vlogRes.data;
+---
+
+<BaseLayout
+  title={import.meta.env.PUBLIC_SITE_NAME}
+  description="Noticias, análisis y contenido editorial de calidad."
+>
+  <!-- ── Hero ────────────────────────────────────────────────────────────── -->
+  <section class="border-b border-border py-10 md:py-14">
+    <div class="container-site">
+      <p class="badge-muted mb-4 fade-up">Última hora</p>
+      {featuredPost && (
+        <div class="fade-up fade-up-delay-1">
+          <PostCard post={featuredPost} featured={true} />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- ── Latest articles grid ─────────────────────────────────────────────── -->
+  <section class="py-12 md:py-16">
+    <div class="container-site">
+      <div class="flex items-baseline justify-between mb-8">
+        <h2 class="font-serif text-display-md font-bold">Noticias recientes</h2>
+        <a href="/noticias" class="text-sm text-accent hover:underline font-medium">Ver todas →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {gridPosts.map((post, i) => (
+          <div class:list={["fade-up", `fade-up-delay-${Math.min(i + 1, 3)}`]}>
+            <PostCard post={post} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Vlog teaser ────────────────────────────────────────────────────── -->
+  {vlogPosts.length > 0 && (
+    <section class="bg-ink text-paper py-12 md:py-16">
+      <div class="container-site">
+        <div class="flex items-baseline justify-between mb-8">
+          <h2 class="font-serif text-display-md font-bold">Vlog</h2>
+          <a href="/vlog" class="text-sm text-accent hover:underline font-medium">Ver todo →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {vlogPosts.map((post) => (
+            <PostCard post={post} basePath="/vlog" />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ── CTA ────────────────────────────────────────────────────────────── -->
+  <section class="border-t border-border py-16 text-center">
+    <div class="container-site max-w-xl mx-auto">
+      <h2 class="font-serif text-display-md font-bold mb-4">¿Tienes alguna pregunta?</h2>
+      <p class="text-muted mb-6">Consulta nuestra sección de preguntas frecuentes o escríbenos directamente.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/faq" class="px-5 py-2.5 bg-ink text-paper text-sm font-medium rounded-sm hover:bg-ink/80 transition-colors">
+          Ver FAQ
+        </a>
+        <a href="/contacto" class="px-5 py-2.5 border border-border text-sm font-medium rounded-sm hover:border-ink/30 transition-colors">
+          Contacto
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,68 @@
+---
+// src/pages/noticias/index.astro
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import Pagination from "../../components/ui/Pagination.astro";
+import CategoryFilter from "../../components/ui/CategoryFilter.astro";
+import { getPosts, getCategories } from "../../lib/strapi";
+
+const PAGE_SIZE = Number(import.meta.env.PUBLIC_POSTS_PER_PAGE) || 9;
+
+// Query params
+const url = Astro.url;
+const currentPage = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
+const categorySlug = url.searchParams.get("categoria") || undefined;
+
+const [postsRes, categories] = await Promise.all([
+  getPosts({ page: currentPage, pageSize: PAGE_SIZE, categorySlug }),
+  getCategories(),
+]);
+
+const { data: posts, meta } = postsRes;
+const { pageCount, total } = meta.pagination;
+
+const baseUrl = "/noticias";
+const filterUrl = categorySlug ? `${baseUrl}?categoria=${categorySlug}` : baseUrl;
+---
+
+<BaseLayout
+  title="Noticias"
+  description="Últimas noticias y artículos de análisis."
+>
+  <!-- Header -->
+  <section class="border-b border-border py-10 md:py-14">
+    <div class="container-site">
+      <h1 class="font-serif text-display-lg font-bold fade-up">Noticias</h1>
+      <p class="text-muted mt-2 fade-up fade-up-delay-1">
+        {total} {total === 1 ? "artículo publicado" : "artículos publicados"}
+      </p>
+    </div>
+  </section>
+
+  <!-- Filters + Grid -->
+  <section class="container-site py-8">
+    <div class="rule mb-2">
+      <CategoryFilter categories={categories} activeSlug={categorySlug} baseUrl={baseUrl} />
+    </div>
+
+    {posts.length === 0 ? (
+      <div class="text-center py-24 text-muted">
+        <p class="text-lg">No se encontraron artículos en esta categoría.</p>
+        <a href={baseUrl} class="mt-4 inline-block text-accent hover:underline text-sm">Ver todos</a>
+      </div>
+    ) : (
+      <>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+          {posts.map((post) => (
+            <PostCard post={post} basePath="/noticias" />
+          ))}
+        </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={pageCount}
+          baseUrl={filterUrl}
+        />
+      </>
+    )}
+  </section>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+// src/pages/nosotros.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPageBySlug } from "../lib/strapi";
+
+const page = await getPageBySlug("nosotros");
+---
+
+<BaseLayout
+  title="Nosotros"
+  description="Conoce quiénes somos y cuál es nuestra misión."
+>
+  <section class="border-b border-border py-14 md:py-20">
+    <div class="container-site max-w-3xl">
+      <p class="badge-muted mb-4 fade-up">La organización</p>
+      <h1 class="font-serif text-display-xl font-bold fade-up fade-up-delay-1">
+        {page?.attributes.title ?? "Nosotros"}
+      </h1>
+    </div>
+  </section>
+
+  <section class="container-site py-12 md:py-16">
+    <div class="max-w-prose mx-auto">
+      {page ? (
+        <div
+          class="prose prose-editorial prose-sm sm:prose-base max-w-none"
+          set:html={page.attributes.content}
+        />
+      ) : (
+        <!-- Static fallback if page not yet created in Strapi -->
+        <div class="prose prose-editorial max-w-none">
+          <p class="lead text-xl text-muted font-sans font-light">
+            Somos una organización comprometida con la producción y difusión de contenido
+            de calidad para la ciudadanía.
+          </p>
+          <h2>Nuestra misión</h2>
+          <p>
+            Generar conocimiento independiente, riguroso y accesible sobre los temas que
+            más importan en nuestro contexto.
+          </p>
+          <h2>Nuestros valores</h2>
+          <ul>
+            <li><strong>Independencia</strong> — Sin ataduras editoriales ni comerciales.</li>
+            <li><strong>Rigor</strong> — Verificamos antes de publicar.</li>
+            <li><strong>Accesibilidad</strong> — El conocimiento es para todos.</li>
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

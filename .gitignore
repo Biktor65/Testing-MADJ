@@ -1,0 +1,4 @@
+my-cms/
+node_modules/
+.env
+dist/

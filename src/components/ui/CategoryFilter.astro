@@ -1,0 +1,39 @@
+---
+// src/components/ui/CategoryFilter.astro
+import type { Category } from "../../lib/strapi";
+
+interface Props {
+  categories: Category[];
+  activeSlug?: string;
+  baseUrl: string;
+}
+
+const { categories, activeSlug, baseUrl } = Astro.props;
+---
+
+<div class="flex flex-wrap items-center gap-2 py-4">
+  <a
+    href={baseUrl}
+    class:list={[
+      "badge transition-colors",
+      !activeSlug
+        ? "bg-ink text-paper"
+        : "bg-paper-warm text-muted hover:bg-paper-warm/70 hover:text-ink",
+    ]}
+  >
+    Todos
+  </a>
+  {categories.map((cat) => (
+    <a
+      href={`${baseUrl}?categoria=${cat.attributes.slug}`}
+      class:list={[
+        "badge transition-colors",
+        activeSlug === cat.attributes.slug
+          ? "bg-ink text-paper"
+          : "bg-paper-warm text-muted hover:bg-paper-warm/70 hover:text-ink",
+      ]}
+    >
+      {cat.attributes.name}
+    </a>
+  ))}
+</div>
